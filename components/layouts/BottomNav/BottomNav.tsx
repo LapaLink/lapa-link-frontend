@@ -113,7 +113,7 @@ export function BottomNav() {
                   badge > 0 ? `${label}, непрочитанных: ${badge}` : undefined
                 }
                 className={cn(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold outline-none transition-colors focus-visible:bg-muted",
+                  "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold outline-none transition-colors leading-none text-center focus-visible:bg-muted",
                   active
                     ? "text-primary"
                     : "text-foreground/60 hover:text-foreground",

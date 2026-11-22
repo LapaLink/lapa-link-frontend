@@ -55,7 +55,10 @@ export function ProfileMenu({ user }: { user: CurrentUser }) {
   }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger
+        className="has-data-[icon=inline-end]:pr-0 has-data-[icon=inline-start]:pl-0"
+        asChild
+      >
         <Button
           type="button"
           variant={inProfile || inActivity ? "secondary" : "ghost"}

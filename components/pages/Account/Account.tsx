@@ -262,7 +262,7 @@ function AccountMenu({
           </div>
         </div>
         <nav aria-label="Разделы профиля">
-          <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+          <ul className="flex gap-1 overflow-x-auto rounded-xl lg:flex-col lg:overflow-visible">
             {sections.map(({ id, label, icon: Icon }) => {
               const active = id === current
               return (
