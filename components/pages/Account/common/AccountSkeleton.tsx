@@ -5,19 +5,15 @@ export function AccountSkeleton() {
     <section
       role="status"
       aria-label="Загружаем ваш профиль…"
-      className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8"
+      className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-5 sm:gap-6"
     >
       <span className="sr-only">Загружаем ваш профиль…</span>
       <div
         aria-hidden="true"
-        className="flex gap-2 rounded-2xl border bg-card p-2 lg:flex-col lg:self-start lg:p-4"
+        className="flex flex-wrap gap-2 rounded-2xl border bg-card p-2"
       >
-        <div className="hidden items-center gap-3 pb-2 lg:flex">
-          <Skeleton className="size-12 rounded-full" />
-          <Skeleton className="h-5 w-24" />
-        </div>
         {[0, 1, 2, 3, 4].map((key) => (
-          <Skeleton key={key} className="h-10 w-28 rounded-xl lg:w-full" />
+          <Skeleton key={key} className="h-10 w-28 rounded-xl" />
         ))}
       </div>
       <div aria-hidden="true" className="flex min-w-0 flex-col gap-6">

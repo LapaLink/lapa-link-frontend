@@ -105,7 +105,7 @@ export function BottomNav() {
               </li>
             )
           return (
-            <li key={href} className="flex-1">
+            <li key={href} className="min-w-0 flex-1">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
@@ -113,7 +113,7 @@ export function BottomNav() {
                   badge > 0 ? `${label}, непрочитанных: ${badge}` : undefined
                 }
                 className={cn(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold outline-none transition-colors leading-none text-center focus-visible:bg-muted",
+                  "flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-semibold outline-none transition-colors leading-tight text-center focus-visible:bg-muted",
                   active
                     ? "text-primary"
                     : "text-foreground/60 hover:text-foreground",
@@ -123,7 +123,7 @@ export function BottomNav() {
                   <Icon aria-hidden className="size-6" />
                   <UnreadCount count={badge} />
                 </span>
-                {label}
+                <span className="max-w-full">{label}</span>
               </Link>
             </li>
           )

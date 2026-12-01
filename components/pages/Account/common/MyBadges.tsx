@@ -6,7 +6,7 @@ import { cn } from "cn"
 import { accountApi, getErrorMessage } from "@/api"
 import { BadgeArtwork, EmptyState, FormAlert } from "@/components/common"
 import { Button, Card, CardContent, Skeleton } from "@/components/ui"
-import { badgeCategories, groupBadges } from "@/lib/badges"
+import { badgeCategories, clientBadges, groupBadges } from "@/lib/badges"
 import { queryKeys } from "@/lib/queryKeys"
 
 export function MyBadges({ locale }: { locale?: string | null }) {
@@ -48,20 +48,21 @@ export function MyBadges({ locale }: { locale?: string | null }) {
         </Button>
       </div>
     )
-  const earned = badges.data.filter((badge) => badge.earned).length
+  const visible = clientBadges(badges.data)
+  const earned = visible.filter((badge) => badge.earned).length
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <p className="text-sm font-bold text-primary" aria-live="polite">
-        Получено {earned} из {badges.data.length}
+        Получено {earned} из {visible.length}
       </p>
-      {badges.data.length === 0 && (
+      {visible.length === 0 && (
         <EmptyState
           icon={Award}
           title="Значков пока нет"
           description="Здесь появятся достижения, доступные в приложении."
         />
       )}
-      {[...groupBadges(badges.data)].map(([category, group]) => (
+      {[...groupBadges(visible)].map(([category, group]) => (
         <section
           key={category}
           className="flex min-w-0 flex-col gap-3"

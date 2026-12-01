@@ -316,6 +316,13 @@ test("edit form is prefilled for owner and inaccessible to other users and close
   assert.equal(defaults.condition, item.condition)
   assert.ok(html.includes("Сохранить изменения"))
   assert.ok(!html.includes("Уточнить место находки"))
+  for (const status of ["DRAFT", "HIDDEN"]) {
+    const editable = renderPage(file, "EditCase", {
+      data: { ...item, status },
+      props: { caseId: item.id },
+    })
+    assert.ok(editable.includes("Сохранить изменения"), status)
+  }
   const stranger = renderPage(file, "EditCase", {
     user: { id: "other" },
     data: item,
@@ -693,7 +700,8 @@ test("account overview shows the section menu, summary, cards and account settin
   assert.ok(html.includes("Настройки аккаунта"))
   assert.ok(html.includes("Сменить пароль"))
   assert.ok(html.includes("Удалить аккаунт"))
-  assert.ok(html.includes("Назад к объявлениям"))
+  assert.ok(html.includes('aria-label="Разделы профиля"'))
+  assert.ok(!html.includes("<aside"))
 })
 
 test("language card marks the account locale as selected", () => {

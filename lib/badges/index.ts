@@ -21,7 +21,22 @@ const artworkByIcon = new Map([
   ["paw-print", "author"],
   ["shield", "trust"],
   ["star", "award"],
-  ["trophy", "award"],
+  ["trophy", "volunteer"],
+])
+
+const artworkKeys = new Set([
+  "adoption",
+  "author",
+  "award",
+  "caring-author",
+  "communication",
+  "helped-in-deed",
+  "helper",
+  "home-found",
+  "reliable-helper",
+  "stay-in-touch",
+  "trust",
+  "volunteer",
 ])
 
 // The backend owns the catalogue. These are illustrations for its starter codes.
@@ -43,7 +58,8 @@ export function badgeArtworkPath(
   badge?: Pick<BadgeResponse, "code" | "icon" | "category">,
 ) {
   const artwork = badge
-    ? ((badge.icon ? artworkByIcon.get(badge.icon) : undefined) ??
+    ? ((badge.icon && artworkKeys.has(badge.icon) ? badge.icon : undefined) ??
+      (badge.icon ? artworkByIcon.get(badge.icon) : undefined) ??
       artworkByCode.get(badge.code) ??
       badgeCategories[badge.category]?.artwork)
     : undefined
@@ -60,4 +76,8 @@ export function groupBadges<T extends { category: BadgeCategory }>(
     else groups.set(badge.category, [badge])
   }
   return groups
+}
+
+export function clientBadges<T extends { code: string }>(badges: readonly T[]) {
+  return badges.filter((badge) => badge.code !== "SAFE_LOGIN")
 }
