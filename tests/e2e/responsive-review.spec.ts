@@ -6,11 +6,11 @@ test("dog banner preserves the full photo and fits mobile and wide screens", asy
   await installFixture(page)
   await page.route("**/_next/image?**", (route) =>
     route.request().url().includes("cases-banner-dog")
-      ? route.fulfill({ contentType: "image/webp", body: readFileSync("public/cases-banner-dog.webp") })
+      ? route.fulfill({ contentType: "image/webp", body: readFileSync("public/cases-banner-dog-cutout.webp") })
       : route.fallback(),
   )
   await page.goto("/cases")
-  const banner = page.getByRole("heading", { name: "Каждое животное заслуживает дом" }).locator("../..")
+  const banner = page.getByRole("region", { name: "Помощь животным" })
   const dog = banner.locator('img[src*="cases-banner-dog"]')
   for (const width of [640, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 })
@@ -21,10 +21,12 @@ test("dog banner preserves the full photo and fits mobile and wide screens", asy
     const picture = await dog.boundingBox()
     expect(text!.x + text!.width).toBeLessThanOrEqual(picture!.x)
   }
+  expect((await banner.boundingBox())!.height).toBeLessThan(400)
   await banner.screenshot({ path: test.info().outputPath("dog-banner-desktop.png") })
   await page.setViewportSize({ width: 320, height: 740 })
   await expect(dog).toBeHidden()
   expect(await banner.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320)
+  await banner.screenshot({ path: test.info().outputPath("dog-banner-mobile.png") })
 })
 
 test("profile sections fit phone and desktop and personal navigation remains accessible", async ({

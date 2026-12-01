@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import dynamic from "next/dynamic"
 import { useEffect, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -13,7 +12,6 @@ import {
 } from "@tanstack/react-query"
 import { cn } from "cn"
 import {
-  ArrowRight,
   ArrowUpDown,
   Cat,
   ChevronDown,
@@ -98,6 +96,7 @@ import {
   LoadingButton,
 } from "@/components/common"
 import { needStatusLabels } from "./statusLabels"
+import { CasesBanner } from "./CasesBanner"
 import type { MapView } from "./CasesMap"
 import { CaseFeedCard, CaseFeedSkeleton } from "./CaseFeedCard"
 import { CityFilter } from "./CityFilter"
@@ -436,33 +435,7 @@ export function CasesList() {
 
   return (
     <section className="mx-auto flex w-full min-w-0 flex-col gap-5">
-      <div className="grid items-center gap-6 overflow-hidden rounded-[28px] bg-gradient-to-r from-primary-soft via-peach/70 to-primary-soft p-6 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:p-8">
-        <div className="min-w-0">
-          <h1 className="max-w-lg text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
-            Каждое животное{" "}
-            <span className="text-primary">заслуживает дом</span>
-          </h1>
-          <p className="mt-2 text-lg text-foreground/75">
-            Помогите найти любящего хозяина
-          </p>
-          <Button asChild size="lg" className="mt-5 rounded-full">
-            <Link href={ROUTES.FAQ}>
-              Узнать больше
-              <ArrowRight data-icon="inline-end" />
-            </Link>
-          </Button>
-        </div>
-        <div className="relative hidden aspect-[3/2] min-w-0 overflow-hidden rounded-3xl sm:block">
-          {/* Photo by Denise Rodrigues dos Leal: https://www.pexels.com/photo/photo-of-dog-laying-on-grass-4052222/ */}
-          <Image
-            src="/cases-banner-dog.webp"
-            alt=""
-            fill
-            sizes="(min-width: 1600px) 500px, 40vw"
-            className="object-contain"
-          />
-        </div>
-      </div>
+      <CasesBanner />
       <div className="flex flex-wrap items-center gap-2.5">
         <div
           role="group"
