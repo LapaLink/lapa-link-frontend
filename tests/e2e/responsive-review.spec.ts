@@ -1,6 +1,37 @@
 import { expect, test } from "@playwright/test"
 import { readFileSync } from "node:fs"
-import { detail, ids, image, installFixture } from "./fixtures"
+import { detail, ids, image, installFixture, pageOf } from "./fixtures"
+
+test("feed card actions align with different numbers of needs", async ({ page }) => {
+  await installFixture(page)
+  await page.route("**/api/v1/cases?*", (route) => route.fulfill({ json: pageOf(
+    [[], ["FOOD"], ["FOOD", "TRANSPORT", "FOSTER", "ADOPTION"]].map((needs, index) => ({
+      ...detail,
+      id: `20000000-0000-4000-8000-00000000000${index + 1}`,
+      title: `Карточка ${index + 1}`,
+      openNeedTypes: needs,
+      topNeed: null,
+    })),
+  ) }))
+  await page.goto("/cases")
+  const cards = page.locator('a').filter({ has: page.getByRole("heading", { name: /^Карточка / }) })
+  await expect(cards).toHaveCount(3)
+  for (const width of [1920, 1280, 640, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const boxes = await cards.evaluateAll((elements) => elements.map((card) => {
+      const bounds = card.parentElement!.getBoundingClientRect()
+      const action = card.lastElementChild!.lastElementChild!.getBoundingClientRect()
+      return { top: bounds.top, bottom: bounds.bottom, actionBottom: action.bottom }
+    }))
+    for (const box of boxes) {
+      expect(Math.abs(box.bottom - box.actionBottom - 13)).toBeLessThan(2)
+      for (const other of boxes.filter((other) => Math.abs(other.top - box.top) < 1)) {
+        expect(Math.abs(other.actionBottom - box.actionBottom)).toBeLessThan(1)
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+})
 
 test("dog banner preserves the full photo and fits mobile and wide screens", async ({ page }) => {
   await installFixture(page)
