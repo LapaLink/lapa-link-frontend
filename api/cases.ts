@@ -156,6 +156,14 @@ export const casesApi = {
       method: "POST",
       body: JSON.stringify({ type, ...details }),
     }),
+  addNeeds: (caseId: string, data: readonly CreateNeedDto[]) =>
+    authorizedRequest<CaseNeed[]>(
+      `/cases/${encodeURIComponent(caseId)}/needs/batch`,
+      {
+        method: "POST",
+        body: JSON.stringify({ data }),
+      },
+    ),
   getNeeds: (caseId: string) =>
     authorizedRequest<CaseNeed[]>(`/cases/${encodeURIComponent(caseId)}/needs`),
   /**

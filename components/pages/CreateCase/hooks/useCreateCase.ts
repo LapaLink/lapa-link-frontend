@@ -81,11 +81,14 @@ export function useCreateCase() {
         setPendingTypes(types)
       }
       try {
-        for (const type of types) {
+        if (types.length) {
           ensureSession()
-          await casesApi.addNeed(animalCase.id, type)
+          await casesApi.addNeeds(
+            animalCase.id,
+            types.map((type) => ({ type })),
+          )
           ensureSession()
-          setPendingTypes((current) => current.filter((item) => item !== type))
+          setPendingTypes([])
         }
         setFinished(true)
       } catch (error) {

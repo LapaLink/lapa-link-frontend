@@ -1,5 +1,31 @@
 import { expect, test } from "@playwright/test"
+import { readFileSync } from "node:fs"
 import { detail, ids, image, installFixture } from "./fixtures"
+
+test("dog banner preserves the full photo and fits mobile and wide screens", async ({ page }) => {
+  await installFixture(page)
+  await page.route("**/_next/image?**", (route) =>
+    route.request().url().includes("cases-banner-dog")
+      ? route.fulfill({ contentType: "image/webp", body: readFileSync("public/cases-banner-dog.webp") })
+      : route.fallback(),
+  )
+  await page.goto("/cases")
+  const banner = page.getByRole("heading", { name: "Каждое животное заслуживает дом" }).locator("../..")
+  const dog = banner.locator('img[src*="cases-banner-dog"]')
+  for (const width of [640, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(dog).toBeVisible()
+    await expect(dog).toHaveCSS("object-fit", "contain")
+    await expect.poll(() => dog.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+    const text = await banner.getByRole("heading").boundingBox()
+    const picture = await dog.boundingBox()
+    expect(text!.x + text!.width).toBeLessThanOrEqual(picture!.x)
+  }
+  await banner.screenshot({ path: test.info().outputPath("dog-banner-desktop.png") })
+  await page.setViewportSize({ width: 320, height: 740 })
+  await expect(dog).toBeHidden()
+  expect(await banner.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320)
+})
 
 test("profile sections fit phone and desktop and personal navigation remains accessible", async ({
   page,

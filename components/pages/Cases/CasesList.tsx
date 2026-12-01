@@ -436,29 +436,32 @@ export function CasesList() {
 
   return (
     <section className="mx-auto flex w-full min-w-0 flex-col gap-5">
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-primary-soft via-peach/70 to-primary-soft px-6 py-8 sm:px-10 sm:py-10">
-        <div className="absolute inset-y-0 right-0 -z-10 hidden w-[38%] overflow-hidden rounded-l-[5rem] sm:block">
-          {/* Photo by Helena Lopes: https://www.pexels.com/photo/golden-retriever-portrait-in-natural-setting-35511912/ */}
+      <div className="grid items-center gap-6 overflow-hidden rounded-[28px] bg-gradient-to-r from-primary-soft via-peach/70 to-primary-soft p-6 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:p-8">
+        <div className="min-w-0">
+          <h1 className="max-w-lg text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
+            Каждое животное{" "}
+            <span className="text-primary">заслуживает дом</span>
+          </h1>
+          <p className="mt-2 text-lg text-foreground/75">
+            Помогите найти любящего хозяина
+          </p>
+          <Button asChild size="lg" className="mt-5 rounded-full">
+            <Link href={ROUTES.FAQ}>
+              Узнать больше
+              <ArrowRight data-icon="inline-end" />
+            </Link>
+          </Button>
+        </div>
+        <div className="relative hidden aspect-[3/2] min-w-0 overflow-hidden rounded-3xl sm:block">
+          {/* Photo by Denise Rodrigues dos Leal: https://www.pexels.com/photo/photo-of-dog-laying-on-grass-4052222/ */}
           <Image
             src="/cases-banner-dog.webp"
             alt=""
             fill
-            sizes="(min-width: 1600px) 480px, 38vw"
-            className="object-cover object-[center_40%]"
+            sizes="(min-width: 1600px) 500px, 40vw"
+            className="object-contain"
           />
         </div>
-        <h1 className="max-w-lg text-3xl leading-tight font-extrabold tracking-tight sm:max-w-[58%] sm:text-4xl">
-          Каждое животное <span className="text-primary">заслуживает дом</span>
-        </h1>
-        <p className="mt-2 text-lg text-foreground/75 sm:max-w-[55%]">
-          Помогите найти любящего хозяина
-        </p>
-        <Button asChild size="lg" className="mt-5 rounded-full">
-          <Link href={ROUTES.FAQ}>
-            Узнать больше
-            <ArrowRight data-icon="inline-end" />
-          </Link>
-        </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
         <div
