@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import dynamic from "next/dynamic"
 import { useEffect, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -436,61 +437,20 @@ export function CasesList() {
   return (
     <section className="mx-auto flex w-full min-w-0 flex-col gap-5">
       <div className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-primary-soft via-peach/70 to-primary-soft px-6 py-8 sm:px-10 sm:py-10">
-        <svg
-          aria-hidden
-          viewBox="0 0 220 200"
-          className="absolute right-4 bottom-0 -z-10 hidden h-[92%] sm:block"
-        >
-          <ellipse
-            cx="120"
-            cy="196"
-            rx="100"
-            ry="14"
-            className="fill-primary/10"
+        <div className="absolute inset-y-0 right-0 -z-10 hidden w-[38%] overflow-hidden rounded-l-[5rem] sm:block">
+          {/* Photo by Helena Lopes: https://www.pexels.com/photo/golden-retriever-portrait-in-natural-setting-35511912/ */}
+          <Image
+            src="/cases-banner-dog.webp"
+            alt=""
+            fill
+            sizes="(min-width: 1600px) 480px, 38vw"
+            className="object-cover object-[center_40%]"
           />
-          <path
-            d="M150 120c30-10 50 10 42 40-4 14-20 8-26-4z"
-            className="fill-[#c97b3e]"
-          />
-          <rect
-            x="62"
-            y="96"
-            width="96"
-            height="92"
-            rx="40"
-            className="fill-white"
-          />
-          <path d="M60 120l8 52 24-8z" className="fill-primary" />
-          <ellipse cx="96" cy="64" rx="52" ry="48" className="fill-white" />
-          <path
-            d="M52 40c-22 6-26 44-12 62 14-4 22-30 20-50z"
-            className="fill-[#c97b3e]"
-          />
-          <path
-            d="M138 30c26 0 34 30 22 52-14-6-24-26-22-52z"
-            className="fill-[#c97b3e]"
-          />
-          <path
-            d="M96 22c18 0 26 14 22 34-10-8-26-8-40 0-2-20 4-34 18-34z"
-            className="fill-[#c97b3e]"
-          />
-          <circle cx="78" cy="68" r="6" className="fill-foreground" />
-          <circle cx="116" cy="68" r="6" className="fill-foreground" />
-          <ellipse cx="97" cy="84" rx="9" ry="6" className="fill-foreground" />
-          <path d="M84 94c6 12 22 12 26 0z" className="fill-primary/70" />
-        </svg>
-        <PawPrint
-          aria-hidden
-          className="absolute -right-6 -bottom-8 -z-10 size-56 rotate-12 text-primary/10 sm:hidden"
-        />
-        <PawPrint
-          aria-hidden
-          className="absolute right-40 top-4 -z-10 hidden size-16 -rotate-12 text-primary/10 sm:block"
-        />
-        <h1 className="max-w-lg text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
+        </div>
+        <h1 className="max-w-lg text-3xl leading-tight font-extrabold tracking-tight sm:max-w-[58%] sm:text-4xl">
           Каждое животное <span className="text-primary">заслуживает дом</span>
         </h1>
-        <p className="mt-2 text-lg text-foreground/75">
+        <p className="mt-2 text-lg text-foreground/75 sm:max-w-[55%]">
           Помогите найти любящего хозяина
         </p>
         <Button asChild size="lg" className="mt-5 rounded-full">
