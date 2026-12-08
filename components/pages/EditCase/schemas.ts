@@ -62,6 +62,9 @@ export function canEditCase(item: CaseDetails, userId?: string) {
   return (
     !!userId &&
     item.author.id === userId &&
-    (item.status === "OPEN" || item.status === "PENDING_REVIEW")
+    (item.status === "OPEN" ||
+      item.status === "PENDING_REVIEW" ||
+      item.status === "DRAFT" ||
+      item.status === "HIDDEN")
   )
 }

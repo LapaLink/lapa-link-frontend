@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import {
   useEffect,
   useRef,
@@ -9,7 +8,6 @@ import {
 } from "react"
 import { cn } from "cn"
 import {
-  ArrowLeft,
   Award,
   Bell,
   Flag,
@@ -18,28 +16,24 @@ import {
   KeyRound,
   LayoutGrid,
   Mail,
-  MapPin,
   PawPrint,
   ShieldCheck,
   Trash2,
   UserRound,
 } from "lucide-react"
-import {
-  useAuth,
-  useCities,
-  useDictionaryLocale,
-  useTransientNotice,
-} from "@/hooks"
-import { ROUTES } from "@/lib/constants"
-import { getCityName } from "@/lib/dictionaries"
+import { useAuth, useTransientNotice } from "@/hooks"
 import type { CurrentUser } from "@/types"
+import { RequireAuth, SectionCard, StatusBadge } from "@/components/common"
 import {
-  RequireAuth,
-  SectionCard,
-  StatusBadge,
-  UserAvatar,
-} from "@/components/common"
-import { Card, CardContent } from "@/components/ui"
+  Card,
+  CardContent,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui"
 import {
   AccountSkeleton,
   AvatarEditor,
@@ -163,8 +157,8 @@ function useHash() {
 }
 
 /**
- * Profile with a section menu (a side column on wide screens, a scrollable
- * row on phones). The section lives in the URL hash, so links such as
+ * Profile sections use a selector on phones and wrapping links on wide screens.
+ * The section lives in the URL hash, so links such as
  * `/account#help-offers` open "Моя помощь" and scroll to that block.
  */
 export function Account() {
@@ -203,8 +197,8 @@ function AccountContent() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl min-w-0 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
-      <AccountMenu user={user} current={current} />
+    <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5 sm:gap-6">
+      <AccountMenu current={current} onOpen={open} />
       <div
         ref={content}
         className="flex min-w-0 scroll-mt-24 flex-col gap-5 sm:gap-6"
@@ -246,68 +240,59 @@ function AccountContent() {
   )
 }
 
-/** Side menu with the user; a horizontal row of sections on phones. */
+/** Profile sections use one compact selector on phones and wrapping links on wide screens. */
 function AccountMenu({
-  user,
   current,
+  onOpen,
 }: {
-  user: CurrentUser
   current: SectionId
+  onOpen: (id: SectionId) => void
 }) {
-  const cities = useCities()
-  const locale = useDictionaryLocale()
   return (
-    <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-      <div className="flex flex-col gap-4 rounded-2xl border border-foreground/[0.07] bg-card p-2 shadow-card lg:p-4">
-        <div className="hidden items-center gap-3 px-1 lg:flex">
-          <UserAvatar user={user} size="lg" />
-          <div className="flex min-w-0 flex-col">
-            <p className="truncate font-bold">{user.displayName}</p>
-            <p className="flex items-center gap-1 text-xs text-foreground/70">
-              <MapPin aria-hidden className="size-3.5 shrink-0 text-primary" />
-              <span className="truncate">
-                {user.cityCode
-                  ? getCityName(cities.data, user.cityCode, locale)
-                  : "Город не указан"}
-              </span>
-            </p>
-          </div>
-        </div>
-        <nav aria-label="Разделы профиля">
-          <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-            {sections.map(({ id, label, icon: Icon }) => {
-              const active = id === current
-              return (
-                <li key={id} className="shrink-0">
-                  {/* A plain anchor: next/link changes the hash with pushState,
-                      which fires no hashchange, so the section would not switch. */}
-                  <a
-                    href={`#${id}`}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 lg:min-h-10",
-                      active
-                        ? "bg-primary-soft text-primary"
-                        : "text-foreground/75 hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    <Icon aria-hidden className="size-4 shrink-0" />
-                    {label}
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </nav>
-        <Link
-          href={ROUTES.CASES}
-          className="hidden min-h-10 items-center gap-2 rounded-xl border-t border-foreground/[0.06] px-3 pt-4 text-sm font-semibold text-foreground/70 outline-none transition-colors hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/40 lg:flex"
+    <nav aria-label="Разделы профиля" className="min-w-0">
+      <div className="sm:hidden">
+        <Select
+          value={current}
+          onValueChange={(value) => onOpen(value as SectionId)}
         >
-          <ArrowLeft aria-hidden className="size-4" />
-          Назад к объявлениям
-        </Link>
+          <SelectTrigger
+            aria-label="Раздел профиля"
+            className="h-12 w-full bg-card"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {sections.map(({ id, label, icon: Icon }) => (
+                <SelectItem key={id} value={id}>
+                  <Icon aria-hidden className="size-4" />
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </div>
-    </aside>
+      <ul className="hidden flex-wrap gap-1 rounded-2xl border bg-card p-1.5 sm:flex">
+        {sections.map(({ id, label, icon: Icon }) => (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              aria-current={id === current ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40",
+                id === current
+                  ? "bg-primary-soft text-primary"
+                  : "text-foreground/75 hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <Icon aria-hidden className="size-4 shrink-0" />
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 

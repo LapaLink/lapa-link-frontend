@@ -52,11 +52,11 @@ export function CaseFeedCard({
   ]
   const hidden = needs.length - NEED_BADGES_MAX
   return (
-    <div className="group relative min-w-0 rounded-[20px] border border-border bg-card p-3 shadow-[0_6px_18px_rgba(84,46,58,0.06)] transition-all hover:shadow-[0_12px_28px_rgba(84,46,58,0.14)] motion-safe:hover:-translate-y-1">
+    <div className="group relative flex min-w-0 flex-col rounded-[20px] border border-border bg-card p-3 shadow-[0_6px_18px_rgba(84,46,58,0.06)] transition-all hover:shadow-[0_12px_28px_rgba(84,46,58,0.14)] motion-safe:hover:-translate-y-1">
       <Link
         href={ROUTES.CASE_DETAILS(item.id)}
         className={cn(
-          "flex min-w-0 gap-3 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+          "flex min-w-0 flex-1 gap-3 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
           layout === "list" ? "flex-row sm:gap-4" : "flex-col",
         )}
       >
@@ -116,7 +116,7 @@ export function CaseFeedCard({
               {due}
             </p>
           )}
-          <span className="mt-auto flex h-11 items-center justify-center gap-2 rounded-xl bg-primary-soft text-base font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+          <span className="mt-auto flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-soft text-base font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
             <HandHeart aria-hidden className="size-5" />
             Помочь
           </span>

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { BadgeArtwork } from "@/components/common"
+import { clientBadges } from "@/lib/badges"
 import type { BadgeResponse } from "@/types"
 import {
   Button,
@@ -21,9 +22,10 @@ export function AuthorBadges({
   badges?: readonly BadgeResponse[]
 }) {
   if (!badges?.length) return null
-  const latest = [...badges].sort(
+  const latest = clientBadges(badges).sort(
     (a, b) => Date.parse(b.awardedAt) - Date.parse(a.awardedAt),
   )
+  if (!latest.length) return null
   const remaining = latest.slice(VISIBLE_BADGES)
   return (
     <ul

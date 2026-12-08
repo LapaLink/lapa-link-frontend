@@ -80,9 +80,9 @@ export function EmailChangeCard({
           {/* A plain anchor: the profile switches sections on hashchange. */}
           <a
             href="#personal"
-            className="text-sm font-semibold text-primary hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
           >
-            {phone.number ? "Изменить" : "Добавить"}
+            {phone.number ? "Изменить телефон" : "Добавить телефон"}
           </a>
         </p>
       )}
@@ -102,7 +102,7 @@ export function EmailChangeCard({
         onClick={() => setOpen(true)}
       >
         {!change.pending && <Pencil data-icon="inline-start" />}
-        {change.pending ? "Ввести код" : "Изменить"}
+        {change.pending ? "Ввести код из письма" : "Изменить email"}
       </Button>
       <Dialog
         open={open}

@@ -382,6 +382,18 @@ export async function installFixture(
     if (path === "/complaints/my") return json(pageOf(state.complaints))
     if (path === "/cases" && method === "POST")
       return json({ ...state.detail, authorId: currentUser.id }, 201)
+    if (path === `/cases/${ids.animalCase}/needs/batch` && method === "POST") {
+      const needs = request
+        .postDataJSON()
+        .data.map((input: { type: string }, index: number) => ({
+          ...state.detail.needs[0],
+          ...input,
+          id:
+            index === 0 ? ids.need : ids.need.slice(0, -1) + String(index + 1),
+        }))
+      state.detail.needs = needs
+      return json(needs, 201)
+    }
     if (path === `/cases/${ids.animalCase}/needs` && method === "POST")
       return json(state.detail.needs[0], 201)
     if (path === `/cases/${ids.animalCase}/needs`)

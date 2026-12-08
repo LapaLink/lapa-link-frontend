@@ -55,7 +55,10 @@ export function ProfileMenu({ user }: { user: CurrentUser }) {
   }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger
+        className="has-data-[icon=inline-end]:pr-0 has-data-[icon=inline-start]:pl-0"
+        asChild
+      >
         <Button
           type="button"
           variant={inProfile || inActivity ? "secondary" : "ghost"}
@@ -105,11 +108,7 @@ export function ProfileMenu({ user }: { user: CurrentUser }) {
           )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {/* On phones these links are in the main menu (the burger button). */}
-        <DropdownMenuGroup
-          aria-label="Моя активность"
-          className="max-lg:hidden"
-        >
+        <DropdownMenuGroup aria-label="Моя активность">
           <DropdownMenuLabel>Моя активность</DropdownMenuLabel>
           {activityLinks.map(({ href, label, icon: Icon }) => {
             const active = pathname === href
@@ -130,7 +129,7 @@ export function ProfileMenu({ user }: { user: CurrentUser }) {
             )
           })}
         </DropdownMenuGroup>
-        <DropdownMenuSeparator className="max-lg:hidden" />
+        <DropdownMenuSeparator />
         <DropdownMenuGroup aria-label="Помощь">
           <DropdownMenuLabel>Помощь</DropdownMenuLabel>
           <DropdownMenuItem asChild className="min-h-11">

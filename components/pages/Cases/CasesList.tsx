@@ -12,7 +12,6 @@ import {
 } from "@tanstack/react-query"
 import { cn } from "cn"
 import {
-  ArrowRight,
   ArrowUpDown,
   Cat,
   ChevronDown,
@@ -26,6 +25,7 @@ import {
   ListFilter,
   LocateFixed,
   Map as MapIcon,
+  Maximize2,
   PawPrint,
   RotateCcw,
   Search,
@@ -96,6 +96,8 @@ import {
   LoadingButton,
 } from "@/components/common"
 import { needStatusLabels } from "./statusLabels"
+import { CasesBanner } from "./CasesBanner"
+import type { MapView } from "./CasesMap"
 import { CaseFeedCard, CaseFeedSkeleton } from "./CaseFeedCard"
 import { CityFilter } from "./CityFilter"
 import { needPriorityLabels } from "./schemas"
@@ -184,6 +186,14 @@ export function CasesList() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [view, setView] = useState<"grid" | "list">("grid")
   const [showMap, setShowMap] = useState(true)
+  const [expandedMap, setExpandedMap] = useState(false)
+  const lastMapView = useRef<MapView | null>(null)
+  const [expandedView, setExpandedView] = useState<MapView | null>(null)
+  const [returnedView, setReturnedView] = useState<{
+    source: string
+    view: MapView
+  } | null>(null)
+  const expandButton = useRef<HTMLButtonElement>(null)
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null)
 
   const navigate = (next: FeedState) => {
@@ -375,73 +385,57 @@ export function CasesList() {
     "border-input bg-background hover:border-foreground/25 focus-visible:bg-background *:data-[slot=select-value]:flex-1 *:data-[slot=select-value]:text-left"
   const chipClass = "h-11 rounded-full sm:h-9"
 
+  const viewSource = `${mapView.latitude},${mapView.longitude},${mapView.zoom}`
+  const mapPanel = (
+    <div
+      className={cn(
+        "relative isolate overflow-hidden border border-foreground/[0.07]",
+        expandedMap
+          ? "min-h-0 flex-1"
+          : "h-[22rem] rounded-[28px] shadow-card sm:h-[28rem] lg:h-[36rem]",
+      )}
+    >
+      <CasesMap
+        view={
+          expandedMap
+            ? (expandedView ?? mapView)
+            : returnedView?.source === viewSource
+              ? returnedView.view
+              : mapView
+        }
+        point={state.point}
+        homePoint={homePoint}
+        radiusKm={state.point ? radius : undefined}
+        items={(mapFilter && markers.data?.items) || []}
+        needTypeName={needTypeName}
+        onBoundsChange={setMapBounds}
+        onViewChange={(value) => {
+          lastMapView.current = value
+        }}
+      />
+      {(mapBounds && !mapFilter) ||
+      markers.data?.truncated ||
+      markers.isError ? (
+        <p
+          role="status"
+          className="absolute inset-x-14 top-3 z-[1000] mx-auto w-fit rounded-xl bg-card/95 px-3 py-2 text-center text-sm font-semibold shadow-sm"
+        >
+          {mapBounds && !mapFilter
+            ? "Приблизьте карту, чтобы увидеть объявления"
+            : markers.isError
+              ? getErrorMessage(
+                  markers.error,
+                  "Не удалось загрузить метки на карте.",
+                )
+              : "Показаны не все объявления — приблизьте карту"}
+        </p>
+      ) : null}
+    </div>
+  )
+
   return (
     <section className="mx-auto flex w-full min-w-0 flex-col gap-5">
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-primary-soft via-peach/70 to-primary-soft px-6 py-8 sm:px-10 sm:py-10">
-        <svg
-          aria-hidden
-          viewBox="0 0 220 200"
-          className="absolute right-4 bottom-0 -z-10 hidden h-[92%] sm:block"
-        >
-          <ellipse
-            cx="120"
-            cy="196"
-            rx="100"
-            ry="14"
-            className="fill-primary/10"
-          />
-          <path
-            d="M150 120c30-10 50 10 42 40-4 14-20 8-26-4z"
-            className="fill-[#c97b3e]"
-          />
-          <rect
-            x="62"
-            y="96"
-            width="96"
-            height="92"
-            rx="40"
-            className="fill-white"
-          />
-          <path d="M60 120l8 52 24-8z" className="fill-primary" />
-          <ellipse cx="96" cy="64" rx="52" ry="48" className="fill-white" />
-          <path
-            d="M52 40c-22 6-26 44-12 62 14-4 22-30 20-50z"
-            className="fill-[#c97b3e]"
-          />
-          <path
-            d="M138 30c26 0 34 30 22 52-14-6-24-26-22-52z"
-            className="fill-[#c97b3e]"
-          />
-          <path
-            d="M96 22c18 0 26 14 22 34-10-8-26-8-40 0-2-20 4-34 18-34z"
-            className="fill-[#c97b3e]"
-          />
-          <circle cx="78" cy="68" r="6" className="fill-foreground" />
-          <circle cx="116" cy="68" r="6" className="fill-foreground" />
-          <ellipse cx="97" cy="84" rx="9" ry="6" className="fill-foreground" />
-          <path d="M84 94c6 12 22 12 26 0z" className="fill-primary/70" />
-        </svg>
-        <PawPrint
-          aria-hidden
-          className="absolute -right-6 -bottom-8 -z-10 size-56 rotate-12 text-primary/10 sm:hidden"
-        />
-        <PawPrint
-          aria-hidden
-          className="absolute right-40 top-4 -z-10 hidden size-16 -rotate-12 text-primary/10 sm:block"
-        />
-        <h1 className="max-w-lg text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
-          Каждое животное <span className="text-primary">заслуживает дом</span>
-        </h1>
-        <p className="mt-2 text-lg text-foreground/75">
-          Помогите найти любящего хозяина
-        </p>
-        <Button asChild size="lg" className="mt-5 rounded-full">
-          <Link href={ROUTES.FAQ}>
-            Узнать больше
-            <ArrowRight data-icon="inline-end" />
-          </Link>
-        </Button>
-      </div>
+      <CasesBanner />
       <div className="flex flex-wrap items-center gap-2.5">
         <div
           role="group"
@@ -1045,42 +1039,61 @@ export function CasesList() {
             aria-labelledby="cases-map-title"
             className="order-first flex min-w-0 flex-col gap-3 lg:sticky lg:top-6 lg:order-none"
           >
-            <h2
-              id="cases-map-title"
-              className="flex items-center gap-2 text-xl font-bold"
-            >
-              <MapIcon aria-hidden className="size-5 text-primary" />
-              Карта объявлений
-            </h2>
-            {/* `isolate` keeps Leaflet's high z-index panes under the sticky header. */}
-            <div className="relative isolate h-72 overflow-hidden rounded-[28px] border border-foreground/[0.07] shadow-card sm:h-[28rem] lg:h-[36rem]">
-              <CasesMap
-                view={mapView}
-                point={state.point}
-                homePoint={homePoint}
-                radiusKm={state.point ? radius : undefined}
-                items={(mapFilter && markers.data?.items) || []}
-                needTypeName={needTypeName}
-                onBoundsChange={setMapBounds}
-              />
-              {(mapBounds && !mapFilter) ||
-              markers.data?.truncated ||
-              markers.isError ? (
-                <p
-                  role="status"
-                  className="absolute inset-x-14 top-3 z-[1000] mx-auto w-fit rounded-xl bg-card/95 px-3 py-2 text-center text-sm font-semibold shadow-sm"
-                >
-                  {mapBounds && !mapFilter
-                    ? "Приблизьте карту, чтобы увидеть объявления"
-                    : markers.isError
-                      ? getErrorMessage(
-                          markers.error,
-                          "Не удалось загрузить метки на карте.",
-                        )
-                      : "Показаны не все объявления — приблизьте карту"}
-                </p>
-              ) : null}
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="cases-map-title"
+                className="flex items-center gap-2 text-xl font-bold"
+              >
+                <MapIcon aria-hidden className="size-5 text-primary" />
+                Карта объявлений
+              </h2>
+              <Button
+                ref={expandButton}
+                variant="outline"
+                className="min-h-11 shrink-0"
+                aria-label="Развернуть карту"
+                onClick={() => {
+                  setExpandedView(lastMapView.current ?? mapView)
+                  setExpandedMap(true)
+                }}
+              >
+                <Maximize2 aria-hidden />
+                <span className="hidden sm:inline">На весь экран</span>
+              </Button>
             </div>
+            {expandedMap ? (
+              <Dialog
+                open
+                onOpenChange={(open) => {
+                  if (!open) {
+                    if (lastMapView.current)
+                      setReturnedView({
+                        source: viewSource,
+                        view: lastMapView.current,
+                      })
+                    setExpandedMap(false)
+                  }
+                }}
+              >
+                <DialogContent
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault()
+                    expandButton.current?.focus()
+                  }}
+                  className="inset-0 left-0 top-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 sm:max-w-none"
+                >
+                  <DialogHeader className="shrink-0 px-4 py-4 pr-12">
+                    <DialogTitle>Карта объявлений</DialogTitle>
+                    <DialogDescription>
+                      Выберите метку, чтобы посмотреть объявление.
+                    </DialogDescription>
+                  </DialogHeader>
+                  {mapPanel}
+                </DialogContent>
+              </Dialog>
+            ) : (
+              mapPanel
+            )}
             <ul
               aria-label="Цвет метки — приоритет"
               className="flex flex-wrap gap-x-4 gap-y-1.5 px-1 text-xs text-foreground/75"

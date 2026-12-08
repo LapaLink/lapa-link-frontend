@@ -43,7 +43,7 @@ const COLLAPSED_COMMENT_LENGTH = 180
 export function NeedPriorityBadge({ priority }: { priority: NeedPriority }) {
   const { tone, icon } = priorityBadges[priority]
   return (
-    <StatusBadge tone={tone} icon={icon}>
+    <StatusBadge className="whitespace-nowrap" tone={tone} icon={icon}>
       {needPriorityLabels[priority]} приоритет
     </StatusBadge>
   )

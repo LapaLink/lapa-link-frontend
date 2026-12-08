@@ -37,6 +37,15 @@ test("my badges retry, refresh on an award and open from the inbox", async ({
       json: [
         {
           ...badge,
+          code: "SAFE_LOGIN",
+          name: "Безопасный вход",
+          threshold: 1,
+          progress: 1,
+          earned: true,
+          awardedAt: now,
+        },
+        {
+          ...badge,
           threshold: 5,
           progress: earned ? 5 : 3,
           earned,
@@ -61,6 +70,7 @@ test("my badges retry, refresh on an award and open from the inbox", async ({
   await expect(page.getByText("Значки временно недоступны")).toBeVisible()
   await page.getByRole("button", { name: "Повторить" }).click()
   await expect(page.getByText("Получено 0 из 1")).toBeVisible()
+  await expect(page.getByText("Безопасный вход")).toHaveCount(0)
   const medal = page.locator('img[src="/badges/reliable-helper.svg"]')
   await expect(medal).toBeVisible()
   await expect
@@ -79,7 +89,8 @@ test("my badges retry, refresh on an award and open from the inbox", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390)
 
-  await page.getByRole("link", { name: "Личные данные" }).click()
+  await page.getByRole("combobox", { name: "Раздел профиля" }).click()
+  await page.getByRole("option", { name: "Личные данные" }).click()
   await page.getByRole("button", { name: /^Уведомления/ }).click()
   const previousRequests = requests
   await page.getByRole("button", { name: /^Новый значок/ }).click()

@@ -248,9 +248,21 @@ function readBounds(map: LeafletMap): MapBounds {
 }
 
 /** Reports the visible area once the map settles after a move or zoom. */
-function WatchBounds({ onChange }: { onChange: (bounds: MapBounds) => void }) {
+function WatchBounds({
+  onChange,
+  onViewChange,
+}: {
+  onChange: (bounds: MapBounds) => void
+  onViewChange?: (view: MapView) => void
+}) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const report = (map: LeafletMap) => {
+    const center = map.getCenter()
+    onViewChange?.({
+      latitude: center.lat,
+      longitude: center.lng,
+      zoom: map.getZoom(),
+    })
     clearTimeout(timer.current)
     timer.current = setTimeout(() => onChange(readBounds(map)), BOUNDS_DELAY_MS)
   }
@@ -291,6 +303,7 @@ export default function CasesMap({
   items,
   needTypeName,
   onBoundsChange,
+  onViewChange,
 }: {
   view: MapView
   point?: FeedPoint
@@ -299,6 +312,7 @@ export default function CasesMap({
   items: CaseMapItem[]
   needTypeName: (code: string) => string
   onBoundsChange: (bounds: MapBounds) => void
+  onViewChange?: (view: MapView) => void
 }) {
   const samePoint =
     point &&
@@ -318,7 +332,7 @@ export default function CasesMap({
       />
       <FollowView view={view} />
       <LocateControl homePoint={homePoint} />
-      <WatchBounds onChange={onBoundsChange} />
+      <WatchBounds onChange={onBoundsChange} onViewChange={onViewChange} />
       {point && (
         <>
           {radiusKm && (

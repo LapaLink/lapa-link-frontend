@@ -114,12 +114,7 @@ export function ProfileSummaryCard({
                   ? getCityName(cities.data, user.cityCode, locale)
                   : "Город не указан"}
               </p>
-              <Button
-                type="button"
-                variant="link"
-                onClick={onEdit}
-                className="h-auto min-h-11 p-0 text-sm font-semibold sm:min-h-0"
-              >
+              <Button type="button" variant="link" size="sm" onClick={onEdit}>
                 <Pencil data-icon="inline-start" />
                 Редактировать профиль
               </Button>

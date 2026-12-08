@@ -8,10 +8,15 @@ import type {
   OtpConfirmDto,
   OtpConfirmResponse,
 } from "@/types"
-import { post } from "./instance"
+import { ApiError, post } from "./instance"
 
 export const authApi = {
-  login: (data: LoginDto) => post<Tokens>("/auth/login", data),
+  login: async (data: LoginDto) => {
+    const response = await post<Tokens>("/auth/login", data)
+    if (!response.accessToken || !response.refreshToken)
+      throw new ApiError("Для входа в аккаунт сотрудника используйте админ-панель.", 403)
+    return response
+  },
   // Public endpoints: sent without Authorization even if stale tokens remain.
   /** Sends a registration code; a repeated call with the same email is a resend. */
   register: (data: RegistrationRequestDto) =>

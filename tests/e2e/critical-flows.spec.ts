@@ -61,6 +61,7 @@ test("create wizard keeps values, accepts multiple photos and geolocation, then 
   ).toHaveText("Минск")
   await page.getByRole("button", { name: "Далее", exact: true }).click()
   await page.getByLabel("Корм", { exact: true }).check()
+  await page.getByLabel("Транспорт", { exact: true }).check()
   await page.getByRole("button", { name: /Опубликовать/ }).click()
   await expect
     .poll(
@@ -76,6 +77,22 @@ test("create wizard keeps values, accepts multiple photos and geolocation, then 
   expect(created.body).toContain('name="photos"')
   expect(created.body).not.toContain('name="photo";')
   expect(created.body).toContain("53.9")
+  const batches = state.calls.filter(
+    (call) =>
+      call.path === `/cases/${ids.animalCase}/needs/batch` &&
+      call.method === "POST",
+  )
+  expect(batches).toHaveLength(1)
+  expect(JSON.parse(batches[0].body!).data).toEqual(
+    expect.arrayContaining([{ type: "FOOD" }, { type: "TRANSPORT" }]),
+  )
+  expect(
+    state.calls.filter(
+      (call) =>
+        call.path === `/cases/${ids.animalCase}/needs` &&
+        call.method === "POST",
+    ),
+  ).toHaveLength(0)
   await page
     .getByRole("link", { name: /Открыть объявление|Перейти к объявлению/ })
     .first()

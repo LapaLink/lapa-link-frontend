@@ -354,6 +354,22 @@ test("needs API keeps the legacy calls and sends extended create and partial upd
   ])
 })
 
+test("batch needs send all create fields in the backend data envelope", async () => {
+  const calls = []
+  const api = loadApi(async (url, options) => {
+    calls.push([url, options.method, JSON.parse(options.body)])
+    return response(201, [need])
+  })
+  const data = [
+    { type: "TRANSPORT", priority: "HIGH", comment: "Нужна машина", details: { cargo: "кошка" } },
+    { type: "FOOD" },
+  ]
+  await api.casesApi.addNeeds("case/1", data)
+  assert.deepEqual(calls, [
+    ["/api/v1/cases/case%2F1/needs/batch", "POST", { data }],
+  ])
+})
+
 test("need errors keep the code and expose VALIDATION_FAILED fields", async () => {
   const api = loadApi(async (url) =>
     url.endsWith("/needs")

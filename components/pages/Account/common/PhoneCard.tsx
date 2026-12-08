@@ -228,7 +228,7 @@ export function PhoneCard({ user }: { user: CurrentUser }) {
               <DialogHeader>
                 <DialogTitle>Введите код из SMS</DialogTitle>
                 <DialogDescription>
-                  Код отправлен на {normalizePhone(phone)}.
+                  Запросили отправку SMS на {normalizePhone(phone)}.
                 </DialogDescription>
               </DialogHeader>
               <Field data-invalid={!!codeError}>
@@ -253,6 +253,10 @@ export function PhoneCard({ user }: { user: CurrentUser }) {
                 </InputOTP>
                 <FieldError>{codeError}</FieldError>
               </Field>
+              <p className="text-sm text-muted-foreground">
+                Если SMS не приходит, проверьте номер. После окончания таймера
+                можно запросить новый код.
+              </p>
               <Button
                 type="button"
                 variant="ghost"

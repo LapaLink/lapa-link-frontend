@@ -936,7 +936,7 @@ export function CaseDetails({ caseId, highlightNeedId }: CaseDetailsProps) {
                   )}
                 >
                   <div className="flex min-w-0 items-start gap-1">
-                    <AccordionTrigger>
+                    <AccordionTrigger className="w-full">
                       <span className="flex min-w-0 flex-1 items-start gap-3">
                         <span
                           aria-hidden
