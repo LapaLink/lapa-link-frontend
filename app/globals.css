@@ -167,3 +167,43 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The creation wizard uses the brighter pink of its step-by-step design. */
+.create-case-wizard {
+  --primary: #e52c78;
+  --primary-hover: #c91e63;
+  --primary-soft: #fff0f5;
+  --ring: #e52c78;
+}
+
+.create-case-wizard :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]) {
+  border-radius: 1.25rem;
+}
+
+.create-case-wizard [data-slot="textarea"] {
+  min-height: 8rem;
+}
+
+.create-case-animal-options [data-slot="select-trigger"] {
+  min-height: 6rem;
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.create-case-animal-options [data-slot="select-value"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: normal;
+  text-align: left;
+}
+
+.create-case-need:has(:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.create-case-upload > svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}

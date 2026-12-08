@@ -103,3 +103,13 @@ export type {
 } from "./adoption"
 export type { BadgeCategory, BadgeResponse, MyBadgeResponse } from "./badges"
 export type { PublicProfile, PublicProfileStats } from "./users"
+
+export type {
+  PublicStoryEntry,
+  PublicStoryResponse,
+  StoryCheckpoint,
+  StoryResponse,
+  StoryUpdate,
+  UserRatingResponse,
+  UserStorySummaryResponse,
+} from "./story"

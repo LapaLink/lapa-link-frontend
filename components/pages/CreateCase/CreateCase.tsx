@@ -3,19 +3,18 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { Camera, ClipboardList, HandHeart, MapPin, PawPrint } from "lucide-react"
+import { ArrowLeft, ArrowRight, Camera, ClipboardList, HandHeart, Heart, MapPin, PawPrint, Save } from "lucide-react"
+import { cn } from "cn"
 import { useAuth, useCities, useNeedTypes } from "@/hooks"
 import { ROUTES } from "@/lib/constants"
 import { resolveDictionaryLocale } from "@/lib/dictionaries"
 import {
   Form,
   FormAlert,
-  IconCircle,
   LoadingButton,
-  PageHeader,
   RequireAuth,
 } from "@/components/common"
-import { Button, Card, CardContent } from "@/components/ui"
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui"
 import { useCreateCase } from "./hooks/useCreateCase"
 import { CREATE_CASE_STEPS, firstInvalidStep } from "./steps"
 import {
@@ -48,6 +47,7 @@ function CreateCaseContent() {
   const [step, setStep] = useState(0)
   const stepHeading = useRef<HTMLHeadingElement>(null)
   const current = CREATE_CASE_STEPS[step]
+  const StepIcon = stepIcons[step]
   const lastStep = step === CREATE_CASE_STEPS.length - 1
   const router = useRouter()
   const draftSaved = publication.savedAsDraft && publication.finished
@@ -76,7 +76,7 @@ function CreateCaseContent() {
   }
 
   return (
-    <section className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-5 sm:gap-6">
+    <section className="create-case-wizard mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-6 py-2 sm:gap-8 sm:py-5">
       {draftSaved ? null : publication.created ? (
         <PublicationResult
           animalCase={publication.created}
@@ -96,14 +96,25 @@ function CreateCaseContent() {
         />
       ) : (
         <>
-          <PageHeader
-            eyebrow="Поможем найти заботу и дом"
-            title="Вы нашли животное?"
-            description={
-              step === 0 &&
-              "Расскажите о нём и укажите, какая помощь нужна. Для публикации достаточно типа животного, заголовка и города."
-            }
-          />
+          <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 px-2">
+            <p className="flex items-center gap-2 text-base font-bold text-primary sm:text-lg" aria-live="polite">
+              <PawPrint aria-hidden className="size-6" />
+              Шаг {step + 1} из {CREATE_CASE_STEPS.length}
+            </p>
+            <div
+              role="progressbar"
+              aria-label="Создание объявления"
+              aria-valuemin={1}
+              aria-valuemax={CREATE_CASE_STEPS.length}
+              aria-valuenow={step + 1}
+              aria-valuetext={`${current.title}: шаг ${step + 1} из ${CREATE_CASE_STEPS.length}`}
+              className="flex w-full gap-2"
+            >
+              {CREATE_CASE_STEPS.map((item, index) => (
+                <span key={item.title} className={cn("h-2.5 flex-1 rounded-full transition-colors sm:h-3", index <= step ? "bg-primary" : "bg-muted")} />
+              ))}
+            </div>
+          </div>
           <Form
             form={form}
             busy={busy}
@@ -126,45 +137,28 @@ function CreateCaseContent() {
             }}
           >
             <fieldset disabled={busy} className="flex min-w-0 flex-col gap-6">
-              <Card>
-                <CardContent className="flex flex-col gap-5">
-                  <div className="flex flex-col gap-2">
-                    <p className="text-sm font-medium text-muted-foreground">
-                      Шаг {step + 1} из {CREATE_CASE_STEPS.length}
-                    </p>
-                    <div className="flex gap-1.5" aria-hidden>
-                      {CREATE_CASE_STEPS.map((item, index) => (
-                        <span
-                          key={item.title}
-                          className={`h-1.5 flex-1 rounded-full transition-colors ${
-                            index <= step ? "bg-primary" : "bg-muted"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 sm:gap-4">
-                    <IconCircle icon={stepIcons[step]} />
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <h2
-                        ref={stepHeading}
-                        tabIndex={-1}
-                        className="text-base font-bold leading-snug outline-none sm:text-lg"
-                      >
-                        {current.title}
-                      </h2>
-                      <p className="text-sm text-muted-foreground">
-                        {current.description}
-                      </p>
-                    </div>
-                  </div>
-                  <div>
-                    {step === 0 && <AnimalFields />}
-                    {step === 1 && <AnimalDetailsFields />}
-                    {step === 2 && <PhotosField />}
-                    {step === 3 && <CityField locale={locale} />}
-                    {step === 4 && <NeedTypesField locale={locale} />}
-                  </div>
+              <Card className="rounded-[2rem] border-0 shadow-card sm:rounded-[2.5rem]">
+                <CardHeader className="justify-items-center gap-4 pt-3 text-center sm:gap-5 sm:pt-4">
+                  <span className="flex size-20 items-center justify-center rounded-full bg-primary-soft text-primary sm:size-24">
+                    <StepIcon aria-hidden className="size-10 sm:size-12" strokeWidth={1.8} />
+                  </span>
+                  <CardTitle>
+                    <h1
+                      ref={stepHeading}
+                      tabIndex={-1}
+                      className="text-3xl font-extrabold tracking-tight text-primary outline-none sm:text-4xl"
+                    >
+                      {current.title}
+                    </h1>
+                  </CardTitle>
+                  <CardDescription>{current.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="pb-3 sm:pb-4">
+                  {step === 0 && <AnimalFields />}
+                  {step === 1 && <AnimalDetailsFields />}
+                  {step === 2 && <PhotosField />}
+                  {step === 3 && <CityField locale={locale} />}
+                  {step === 4 && <NeedTypesField locale={locale} />}
                 </CardContent>
               </Card>
               <FormAlert message={form.formState.errors.root?.message} />
@@ -174,9 +168,10 @@ function CreateCaseContent() {
                     type="button"
                     variant="outline"
                     size="lg"
-                    className="flex-1"
+                    className="min-w-0 flex-1 rounded-2xl px-4"
                     onClick={() => goTo(step - 1)}
                   >
+                    <ArrowLeft data-icon="inline-start" />
                     Назад
                   </Button>
                 )}
@@ -186,7 +181,7 @@ function CreateCaseContent() {
                     variant="outline"
                     size="lg"
                     // Its own row on phones, between the two on wider screens.
-                    className="order-last w-full sm:order-none sm:w-auto sm:flex-1"
+                    className="order-last w-full rounded-2xl sm:order-none sm:w-auto"
                     disabled={busy || !!form.formState.errors.photos}
                     onClick={() =>
                       void form.handleSubmit(async (values) => {
@@ -195,6 +190,7 @@ function CreateCaseContent() {
                       }, showFirstError)()
                     }
                   >
+                    <Save data-icon="inline-start" />
                     Сохранить черновик
                   </Button>
                 )}
@@ -202,27 +198,33 @@ function CreateCaseContent() {
                   <LoadingButton
                     type="submit"
                     size="lg"
-                    className="flex-1"
+                    className="min-w-0 flex-1 rounded-2xl px-4"
                     loading={busy}
                     loadingText="Публикуем…"
                     disabled={!!form.formState.errors.photos}
                   >
                     Опубликовать
+                    <Heart data-icon="inline-end" />
                   </LoadingButton>
                 ) : (
                   <Button
                     type="button"
                     size="lg"
-                    className="flex-1"
+                    className="min-w-0 flex-1 rounded-2xl px-4"
                     disabled={!!form.formState.errors.photos}
                     onClick={() => void goNext()}
                   >
                     Далее
+                    <ArrowRight data-icon="inline-end" />
                   </Button>
                 )}
               </div>
             </fieldset>
           </Form>
+          <p className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+            <Heart aria-hidden className="size-5 fill-primary-soft text-primary" />
+            Спасибо, что помогаете животным!
+          </p>
         </>
       )}
     </section>

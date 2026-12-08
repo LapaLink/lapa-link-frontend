@@ -56,6 +56,9 @@ function renderPage(
     emailEnabled = true,
     channels,
     query = "",
+    story = { rescuePhotos: [], entries: [] },
+    rating = { points: 0, items: [] },
+    pets = [],
   } = {},
 ) {
   const modules = new Map()
@@ -134,10 +137,17 @@ function renderPage(
       },
     },
     "@tanstack/react-query": {
-      useQuery: ({ queryKey }) =>
-        queryKey[1] === "responses"
+      useQuery: ({ queryKey }) => {
+        if (queryKey[0] === "story")
+          return { ...result, data: story }
+        if (queryKey[0] === "users" && queryKey[1] === "stories")
+          return { ...result, data: pets }
+        if (queryKey[0] === "users" && queryKey[1] === "rating")
+          return { ...result, data: rating }
+        return queryKey[1] === "responses"
           ? { ...result, data: { content: [] } }
-          : result,
+          : result
+      },
       // The public feed loads by cursor: one page, "more" while nextCursor is set.
       useInfiniteQuery: () => ({
         ...result,
@@ -787,4 +797,91 @@ test("user profile: header, counters, badges, help offers and the open cases", (
   assert.ok(!html.includes("@") && !html.includes("Телефон"))
   const empty = renderPage(file, "UserProfile", { user: { ...owner, id: "me" }, data: { ...profile, badges: [], helpOffers: [] }, props: { userId: "u-2" } })
   assert.ok(!empty.includes("Бейджи") && !empty.includes("Готов помочь"))
+})
+
+
+test("public story hides an empty timeline and renders rescue and home photos with nullable days", () => {
+  const file = "components/pages/Cases/PublicStory.tsx"
+  assert.equal(renderPage(file, "PublicStory", { props: { caseId: "case" } }), "")
+  const html = renderPage(file, "PublicStory", {
+    props: { caseId: "case" },
+    story: {
+      rescuePhotos: [{ id: "before", url: null, position: 0 }],
+      entries: [
+        { id: "one", photoUrl: null, caption: "Теперь дома", checkpointName: "1 месяц", dayOffset: 32, createdAt: "2026-01-01T00:00:00Z" },
+        { id: "two", photoUrl: null, caption: null, checkpointName: null, dayOffset: null, createdAt: "2026-02-01T00:00:00Z" },
+      ],
+    },
+  })
+  assert.match(html, /Было \/ Стало/)
+  assert.match(html, /Теперь дома/)
+  assert.match(html, /1 месяц/)
+  assert.match(html, /Дней дома: 32/)
+  assert.equal((html.match(/Дней дома:/g) ?? []).length, 1)
+})
+
+test("rating renders points and action breakdown", () => {
+  const html = renderPage("components/pages/UserProfile/UserRating.tsx", "UserRating", {
+    props: { userId: "user" },
+    rating: { points: 30, items: [{ code: "STORY_UPDATE_PUBLISHED", name: "Опубликованная запись истории", value: 3, points: 30 }] },
+  })
+  assert.match(html, /30 очков/)
+  assert.match(html, /Опубликованная запись истории: 3/)
+})
+
+
+test("account includes the pets section and own pets offer an inline history", () => {
+  const account = renderPage("components/pages/Account/Account.tsx", "Account", {
+    data: [],
+  })
+  assert.match(account, /href="#pets"/)
+  assert.match(account, /Мои питомцы/)
+  const pets = renderPage("components/pages/Account/common/MyPets.tsx", "MyPets", {
+    data: {
+      content: [{ id: "adoption", status: "APPROVED", animalCase: { id: "pet", title: "Барсик", photoUrl: null } }],
+      totalPages: 1,
+    },
+  })
+  assert.match(pets, /Барсик/)
+  assert.match(pets, /История и фото/)
+  assert.match(pets, /href="\/cases\/pet"/)
+  assert.match(pets, /после проверки/)
+})
+
+test("own pets explains how to start when no applications are approved", () => {
+  const html = renderPage("components/pages/Account/common/MyPets.tsx", "MyPets", {
+    data: { content: [], totalPages: 0 },
+  })
+  assert.match(html, /Здесь появятся ваши питомцы/)
+  assert.match(html, /href="\/my-adoptions"/)
+})
+
+
+test("guest profile exposes the pets tab and its empty state without requiring sign-in", () => {
+  const html = renderPage("components/pages/UserProfile/UserProfile.tsx", "UserProfile", {
+    user: null,
+    props: { userId: "adopter" },
+  })
+  assert.match(html, /href="#pets"/)
+  assert.match(html, /Мои питомцы/)
+  assert.match(html, /Пока нет усыновлённых питомцев/)
+  assert.doesNotMatch(html, /Нужно войти/)
+})
+
+test("public pets include zero-update pets and link each card to its public case timeline", () => {
+  const html = renderPage("components/pages/UserProfile/UserPets.tsx", "UserPets", {
+    user: null,
+    props: { userId: "adopter" },
+    pets: [
+      { caseId: "pet-1", caseTitle: "Барсик", coverPhotoUrl: null, approvedAt: "2026-01-01T00:00:00Z", publishedEntryCount: 3, lastPublishedEntryAt: "2026-03-05T00:00:00Z" },
+      { caseId: "pet-2", caseTitle: "Мурка", coverPhotoUrl: null, approvedAt: "2025-01-01T00:00:00Z", publishedEntryCount: 0, lastPublishedEntryAt: null },
+    ],
+  })
+  assert.match(html, /href="\/cases\/pet-1#story"/)
+  assert.match(html, /href="\/cases\/pet-2#story"/)
+  assert.match(html, /Записей: 3/)
+  assert.match(html, /Пока нет обновлений/)
+  assert.equal((html.match(/Последнее обновление:/g) ?? []).length, 1)
+  assert.ok(html.indexOf("Барсик") < html.indexOf("Мурка"))
+  assert.doesNotMatch(html, /На проверке|Удалить|Отправить на проверку/)
 })

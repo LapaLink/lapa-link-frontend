@@ -16,3 +16,5 @@ export {
   waitForRefresh,
 } from "./instance"
 export { moderationApi } from "./moderation"
+
+export { storyApi } from "./story"

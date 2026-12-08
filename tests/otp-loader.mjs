@@ -25,6 +25,7 @@ export function load(file, { fetch, local = new Map(), session = new Map(), over
     Response,
     TextEncoder,
     FormData,
+    Blob,
     localStorage: storage(local),
     sessionStorage: storage(session),
     window: { dispatchEvent() {} },

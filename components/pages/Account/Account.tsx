@@ -19,6 +19,7 @@ import {
   LayoutGrid,
   Mail,
   MapPin,
+  PawPrint,
   ShieldCheck,
   Trash2,
   UserRound,
@@ -56,12 +57,15 @@ import {
   ProfileEditForm,
   ProfileSummaryCard,
 } from "./common"
+import { MyPets } from "./common/MyPets"
 import { MyComplaints } from "./common/MyComplaints"
+import { UserRating } from "../UserProfile/UserRating"
 import { MyBadges } from "./common/MyBadges"
 import { SettingRow } from "./common/SettingRow"
 
 type SectionId =
   | "overview"
+  | "pets"
   | "personal"
   | "notifications"
   | "help"
@@ -82,6 +86,13 @@ const sections: Array<{
     icon: LayoutGrid,
     title: "Мой профиль",
     description: "Управляйте аккаунтом и настройками помощи животным.",
+  },
+  {
+    id: "pets",
+    label: "Мои питомцы",
+    icon: PawPrint,
+    title: "Мои питомцы",
+    description: "Жизнь питомцев дома: фотографии, важные этапы и ваши истории.",
   },
   {
     id: "personal",
@@ -210,6 +221,7 @@ function AccountContent() {
         {current === "overview" && (
           <OverviewSection user={user} onOpen={open} />
         )}
+        {current === "pets" && <MyPets />}
         {current === "personal" && <PersonalSection user={user} />}
         {current === "notifications" && (
           <div className="flex flex-col gap-5 rounded-2xl border border-foreground/[0.07] bg-card p-5 shadow-card sm:p-6">
@@ -309,6 +321,7 @@ function OverviewSection({
   return (
     <>
       <ProfileSummaryCard user={user} onEdit={() => onOpen("personal")} />
+      <UserRating userId={user.id} />
       <EmailChangeCard
         email={user.email}
         verified={

@@ -1,5 +1,6 @@
 "use client"
 
+import { Cat, Dog, Mars, Venus, CircleHelp } from "lucide-react"
 import { FormField, CaseAgeField } from "@/components/common"
 import { FieldGroup, SelectGroup, SelectItem } from "@/components/ui"
 import { CaseTextField } from "./CaseTextField"
@@ -8,22 +9,22 @@ import { CaseSelectField } from "./CaseSelectField"
 export function AnimalFields() {
   return (
     <FieldGroup>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="create-case-animal-options grid grid-cols-2 gap-3 sm:gap-4">
         <CaseSelectField
           name="animalType"
           label="Кого нашли?"
           placeholder="Выберите животное"
         >
           <SelectGroup>
-            <SelectItem value="CAT">Кошку</SelectItem>
-            <SelectItem value="DOG">Собаку</SelectItem>
+            <SelectItem value="CAT"><Cat aria-hidden className="size-5" /> Кошку</SelectItem>
+            <SelectItem value="DOG"><Dog aria-hidden className="size-5" /> Собаку</SelectItem>
           </SelectGroup>
         </CaseSelectField>
         <CaseSelectField name="sex" label="Пол" placeholder="Выберите пол">
           <SelectGroup>
-            <SelectItem value="UNKNOWN">Неизвестно</SelectItem>
-            <SelectItem value="MALE">Самец</SelectItem>
-            <SelectItem value="FEMALE">Самка</SelectItem>
+            <SelectItem value="UNKNOWN"><CircleHelp aria-hidden className="size-5" /> Неизвестно</SelectItem>
+            <SelectItem value="MALE"><Mars aria-hidden className="size-5" /> Самец</SelectItem>
+            <SelectItem value="FEMALE"><Venus aria-hidden className="size-5" /> Самка</SelectItem>
           </SelectGroup>
         </CaseSelectField>
       </div>

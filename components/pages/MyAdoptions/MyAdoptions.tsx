@@ -161,6 +161,11 @@ function MyAdoptionsContent() {
                 <span className="line-clamp-2 text-sm whitespace-pre-line text-foreground/80 [overflow-wrap:anywhere]">
                   {item.message}
                 </span>
+                {item.status === "APPROVED" && (
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`${ROUTES.ACCOUNT}#pets`}>История питомца</Link>
+                  </Button>
+                )}
                 {isActiveAdoption(item.status) && (
                   <Button
                     size="sm"

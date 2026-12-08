@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
-import { Camera, Crop, ImagePlus, Star, Trash2 } from "lucide-react"
+import { Camera, Cat, Crop, Dog, Heart, ImagePlus, PawPrint, Star, Trash2 } from "lucide-react"
 import Image from "next/image"
 import { prepareCasePhotos } from "@/lib/images"
 import { CASE_PHOTOS_MAX, IMAGE_ACCEPT, imageSchema } from "@/lib/validation"
@@ -190,6 +190,7 @@ export function PhotosField() {
         type="button"
         variant="outline"
         size="lg"
+        className="create-case-upload h-48 flex-col gap-3 rounded-3xl border-2 border-dashed border-primary/30 bg-card text-primary hover:border-primary"
         disabled={full || adding}
         onClick={() => fileInput.current?.click()}
       >
@@ -200,6 +201,12 @@ export function PhotosField() {
             ? `Добавить ещё (${photos.length} из ${CASE_PHOTOS_MAX})`
             : "Добавить фото"}
       </Button>
+      <div aria-hidden className="flex items-end justify-center gap-4 py-3 text-primary/35">
+        <PawPrint className="size-7 -rotate-12" />
+        <Dog className="size-16 text-muted-foreground" strokeWidth={1.3} />
+        <Cat className="size-12" strokeWidth={1.3} />
+        <Heart className="size-6 rotate-12 fill-current" />
+      </div>
       <FieldError id="photos-error">{error}</FieldError>
       {cropIndex !== null && photos[cropIndex] && (
         <ImageCropDialog

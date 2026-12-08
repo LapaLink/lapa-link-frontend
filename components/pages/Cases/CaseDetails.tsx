@@ -109,6 +109,7 @@ import {
   NeedPriorityBadge,
   NeedTimeWindow,
 } from "./NeedDetails"
+import { PublicStory } from "./PublicStory"
 import { CaseGallery, galleryOf } from "./CaseGallery"
 import { NeedFormDialog } from "./NeedFormDialog"
 import { DraftActions } from "./DraftActions"
@@ -698,6 +699,12 @@ export function CaseDetails({ caseId, highlightNeedId }: CaseDetailsProps) {
             </p>
           )}
         </SectionCard>
+      )}
+
+      {(animalCase.status === "OPEN" || animalCase.status === "CLOSED") && (
+        <section id="story" className="scroll-mt-24">
+          <PublicStory caseId={caseId} />
+        </section>
       )}
 
       {isAuthor && animalCase.status === "PENDING_REVIEW" && (

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
@@ -49,6 +49,9 @@ import {
 } from "@/components/ui"
 import { CaseFeedCard, CaseFeedSkeleton } from "../Cases/CaseFeedCard"
 
+import { UserPets } from "./UserPets"
+import { UserRating } from "./UserRating"
+
 const CASES_PAGE_SIZE = 6
 
 const monthYear = new Intl.DateTimeFormat("ru-RU", {
@@ -61,16 +64,42 @@ const fullDate = new Intl.DateTimeFormat("ru-RU", {
   year: "numeric",
 })
 
-/**
- * Public profile of another user: header, counters, badges, active help
- * offers and the open cases. Contacts and exact location are never shown.
- * Nothing is cached in the browser. Your own id leads to the account page.
- */
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange)
+  return () => window.removeEventListener("hashchange", onChange)
+}
+
+/** Public pets are available to guests; the existing profile requires sign-in. */
 export function UserProfile({ userId }: { userId: string }) {
+  const { user } = useAuth()
+  const hash = useSyncExternalStore(
+    subscribeHash,
+    () => window.location.hash,
+    () => "",
+  )
+  const active = hash === "#pets" ? "pets" : hash === "#profile" ? "profile" : user ? "profile" : "pets"
   return (
-    <RequireAuth guestMessage="Войдите, чтобы посмотреть профиль пользователя.">
-      <UserProfileContent userId={userId} />
-    </RequireAuth>
+    <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-5">
+      <nav aria-label="Разделы профиля" className="flex gap-2">
+        <Button asChild variant={active === "profile" ? "default" : "outline"}>
+          <a href="#profile" aria-current={active === "profile" ? "page" : undefined}>Профиль</a>
+        </Button>
+        <Button asChild variant={active === "pets" ? "default" : "outline"}>
+          <a href="#pets" aria-current={active === "pets" ? "page" : undefined}>Мои питомцы</a>
+        </Button>
+      </nav>
+      {active === "pets" ? (
+        <section aria-labelledby="user-pets-title" className="flex flex-col gap-5">
+          <h1 id="user-pets-title" className="text-3xl font-extrabold">Мои питомцы</h1>
+          <p className="text-muted-foreground">Питомцы, которые нашли дом у этого пользователя, и их истории.</p>
+          <UserPets key={userId} userId={userId} />
+        </section>
+      ) : (
+        <RequireAuth guestMessage="Войдите, чтобы посмотреть профиль пользователя.">
+          <UserProfileContent userId={userId} />
+        </RequireAuth>
+      )}
+    </div>
   )
 }
 
@@ -200,6 +229,8 @@ function ProfileView({ profile }: { profile: PublicProfile }) {
           </div>
         ))}
       </dl>
+
+      <UserRating userId={profile.id} />
 
       {profile.badges.length > 0 && (
         <SectionCard icon={Megaphone} title="Бейджи" fullWidthBody>
